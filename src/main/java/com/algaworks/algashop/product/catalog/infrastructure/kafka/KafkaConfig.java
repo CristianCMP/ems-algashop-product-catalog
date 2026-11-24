@@ -23,6 +23,9 @@ import java.util.concurrent.TimeoutException;
 @Slf4j
 public class KafkaConfig {
 
+    public static final String TYPE_ID_HEADER = "__TypeId__";
+    public static final String IDEMPOTENCY_KEY_HEADER = "idempotency-key";
+
     @Bean
     public NewTopic productsEventTopic() {
         return TopicBuilder.name("product-catalog.product.events")
@@ -46,7 +49,7 @@ public class KafkaConfig {
                         event.getAggregateId(),
                         event);
 
-                record.headers().add("idempotency-key", event.getIdempotencyKey().toString().getBytes());
+                record.headers().add(IDEMPOTENCY_KEY_HEADER, event.getIdempotencyKey().toString().getBytes());
 
                 result = kafkaTemplate.send(record).get(40, TimeUnit.SECONDS);
             } catch (InterruptedException e) {
