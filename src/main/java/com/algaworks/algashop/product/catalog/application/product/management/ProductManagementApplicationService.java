@@ -31,8 +31,7 @@ public class ProductManagementApplicationService {
     private final Mapper mapper;
 
     @Transactional
-    @CachePut(cacheNames = "algashop:products:v1", key = "#result.id",
-            condition = "#input.enabled == true")
+    @CachePut(cacheNames = "algashop:products:v1", key = "#result.id", condition = "#input.enabled == true")
     public ProductDetailOutput create(ProductInput input) {
         Product product = mapToProduct(input);
         productRepository.save(product);
@@ -74,7 +73,7 @@ public class ProductManagementApplicationService {
     @CacheEvict(cacheNames = "algashop:products:v1", key = "#productId")
     public void restock(UUID productId, int quantity) {
         Product product = findProduct(productId);
-        StockMovement movement = stockService.restock(product, quantity);
+        StockMovement movement = stockService.restock(product.getId(), quantity);
         stockMovementRepository.save(movement);
     }
 
@@ -82,21 +81,13 @@ public class ProductManagementApplicationService {
     @CacheEvict(cacheNames = "algashop:products:v1", key = "#productId")
     public void withdraw(UUID productId, int quantity) {
         Product product = findProduct(productId);
-        StockMovement movement = stockService.withdraw(product, quantity);
+        StockMovement movement = stockService.withdraw(product.getId(), quantity, null);
         stockMovementRepository.save(movement);
     }
 
     private Product mapToProduct(ProductInput input) {
         Category category = findCategory(input.getCategoryId());
-        return Product.builder()
-                .name(input.getName())
-                .brand(input.getBrand())
-                .description(input.getDescription())
-                .regularPrice(input.getRegularPrice())
-                .salePrice(input.getSalePrice())
-                .enabled(input.getEnabled())
-                .category(category)
-                .build();
+        return Product.builder().name(input.getName()).brand(input.getBrand()).description(input.getDescription()).regularPrice(input.getRegularPrice()).salePrice(input.getSalePrice()).enabled(input.getEnabled()).category(category).build();
     }
 
     private void updateProduct(Product product, ProductInput input) {

@@ -324,4 +324,11 @@ public class Product extends AbstractAggregateRoot<Product> {
         this.salePrice = salePrice;
         this.calculateDiscountPercentage();
     }
+
+    public boolean hasQuantity(int quantity) {
+        if (quantity < 1) {
+            throw new IllegalArgumentException();
+        }
+        return this.getQuantityInStock() != null && this.getQuantityInStock() >= quantity;
+    }
 }

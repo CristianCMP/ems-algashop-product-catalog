@@ -12,12 +12,15 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
+@Transactional(propagation = Propagation.MANDATORY)
 public class QuantityInStockAdjustmentMongoDBImpl implements QuantityInStockAdjustment {
 
     private final MongoOperations mongoOperations;
@@ -43,7 +46,7 @@ public class QuantityInStockAdjustmentMongoDBImpl implements QuantityInStockAdju
 
         Document productBeforeUpdate = mongoOperations.aggregate(findProductQuantity, Product.class, Document.class).getUniqueMappedResult();
 
-        if(productBeforeUpdate == null){
+        if (productBeforeUpdate == null) {
             throw new ProductNotFoundException(productId);
         }
 
@@ -60,7 +63,9 @@ public class QuantityInStockAdjustmentMongoDBImpl implements QuantityInStockAdju
 //                .apply(update)
 //                .first();
 //        Product productUpdated = mongoOperations.findAndModify(queryForUpdate, update, FindAndModifyOptions.options().returnNew(true), Product.class);
-        Product productUpdated = mongoOperations.findAndModify(queryForUpdate, update, new FindAndModifyOptions().returnNew(true), Product.class);
+        Product productUpdated = mongoOperations.findAndModify(queryForUpdate, update,
+                new FindAndModifyOptions().returnNew(true),
+                Product.class);
 
         if (productUpdated == null) {
             throw new StockUpdateFailed(String.format("Failed to update stock of product %s", productId));
@@ -68,6 +73,6 @@ public class QuantityInStockAdjustmentMongoDBImpl implements QuantityInStockAdju
 
         Integer newQuantity = productUpdated.getQuantityInStock();
 
-        return new Result(productId,previousQuantity,newQuantity);
+        return new Result(productId, previousQuantity, newQuantity);
     }
 }
