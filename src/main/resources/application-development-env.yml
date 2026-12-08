@@ -107,8 +107,7 @@ algashop:
   messaging:
     kafka:
       product-event-topic-name: product-catalog.product.events
-      order-event-topic-name: ordering.order.events
-      order-events-consumer-group: product-catalog.order-events
+      stock-commands-topic-name: product-catalog.stock.commands
 
 eureka:
   client:
